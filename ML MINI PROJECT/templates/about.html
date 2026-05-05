@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}About - JobGuard AI{% endblock %}
+
+{% block content %}
+<div class="container-lg py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="mb-4">About JobGuard AI</h1>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Mission</h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        JobGuard AI is dedicated to protecting job seekers from fraudulent job postings through advanced machine learning and data analysis.
+                    </p>
+                    <p>
+                        Fraudulent job postings are a growing threat in the online job market. Scammers use fake postings to phish personal information, 
+                        commit identity theft, or launch other malicious attacks. Our mission is to provide job seekers with a reliable tool to identify 
+                        and avoid these fraudulent postings.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">How Our AI Works</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">1. Text Processing</h6>
+                    <p>Job postings are cleaned and normalized to extract meaningful information.</p>
+
+                    <h6 class="fw-bold mb-3 mt-4">2. Feature Extraction</h6>
+                    <p>We use TF-IDF (Term Frequency-Inverse Document Frequency) to convert text into numerical features, 
+                    identifying important words and phrases that indicate fraud.</p>
+
+                    <h6 class="fw-bold mb-3 mt-4">3. Machine Learning Classification</h6>
+                    <p>A Logistic Regression model trained on thousands of job postings predicts the probability of fraud based on the extracted features.</p>
+
+                    <h6 class="fw-bold mb-3 mt-4">4. Confidence Scoring</h6>
+                    <p>The system provides a confidence score indicating how likely the posting is to be fraudulent.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Technology Stack</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Backend</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Flask:</strong> Web framework</li>
+                                <li><strong>Python:</strong> Core language</li>
+                                <li><strong>Scikit-Learn:</strong> ML algorithms</li>
+                                <li><strong>Pandas:</strong> Data processing</li>
+                                <li><strong>NumPy:</strong> Numerical computing</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Frontend</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Bootstrap 5:</strong> UI framework</li>
+                                <li><strong>Chart.js:</strong> Data visualization</li>
+                                <li><strong>JavaScript:</strong> Interactivity</li>
+                                <li><strong>HTML5/CSS3:</strong> Markup & styling</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Dataset Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>Our model is trained on a comprehensive dataset of job postings with verified fraud labels. The dataset includes:</p>
+                    <ul>
+                        <li>Job titles and descriptions</li>
+                        <li>Company information</li>
+                        <li>Employment type and location</li>
+                        <li>Salary information</li>
+                        <li>Requirements and qualifications</li>
+                        <li>Fraud classification labels</li>
+                    </ul>
+                    <p class="mb-0 mt-3">
+                        <span class="badge bg-primary">5000+ Features</span>
+                        <span class="badge bg-info">TF-IDF Vectorization</span>
+                        <span class="badge bg-success">Balanced Dataset</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Disclaimer</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        <strong>JobGuard AI</strong> provides fraud detection based on machine learning algorithms trained on historical data. 
+                        While our model achieves high accuracy, it is not 100% accurate. Always verify job postings independently and never 
+                        share personal information or payment details with unknown employers. If you encounter a fraudulent posting, report 
+                        it to the job platform or local authorities.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Get Started</h5>
+                </div>
+                <div class="card-body">
+                    <p>Ready to detect fraudulent job postings?</p>
+                    <a href="/predict" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search"></i> Try Fraud Detection
+                    </a>
+                    <a href="/analytics" class="btn btn-outline-primary btn-lg ms-2">
+                        <i class="bi bi-graph-up"></i> View Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 80px;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a href="/" class="text-decoration-none">
+                                <i class="bi bi-house"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="/predict" class="text-decoration-none">
+                                <i class="bi bi-search"></i> Fraud Detection
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="/dataset" class="text-decoration-none">
+                                <i class="bi bi-table"></i> Dataset Explorer
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="/analytics" class="text-decoration-none">
+                                <i class="bi bi-graph-up"></i> Analytics
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

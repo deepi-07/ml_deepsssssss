@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Explorer - JobGuard AI{% endblock %}
+
+{% block content %}
+<div class="container-lg py-5">
+    <h2 class="mb-4">
+        <i class="bi bi-table"></i> Dataset Explorer
+    </h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Job Postings Database</h5>
+        </div>
+        <div class="card-body">
+            <div id="loading" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted mt-2">Loading dataset preview...</p>
+            </div>
+
+            <div id="data-table-container" style="display: none;">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Fraudulent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav aria-label="Table pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" id="prev-btn">
+                            <a class="page-link" href="#" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link" id="page-info">Page 1</span>
+                        </li>
+                        <li class="page-item" id="next-btn">
+                            <a class="page-link" href="#" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div id="error" class="alert alert-danger" role="alert" style="display: none;">
+                <h5 class="alert-heading">Error Loading Data</h5>
+                <p id="error-message" class="mb-0">Failed to load dataset. Please try again later.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentPage = 0;
+const limit = 10;
+
+async function loadData() {
+    try {
+        const response = await fetch(`/api/dataset-preview?limit=${limit}&offset=${currentPage * limit}`);
+        if (!response.ok) throw new Error('Failed to load data');
+        
+        const data = await response.json();
+        const tbody = document.getElementById('data-table-body');
+        tbody.innerHTML = '';
+
+        data.data.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="text-truncate" style="max-width: 200px;" title="${row.title || 'N/A'}">
+                    ${row.title || 'N/A'}
+                </td>
+                <td class="text-truncate" style="max-width: 300px;" title="${(row.description || 'N/A').substring(0, 100)}">
+                    ${(row.description || 'N/A').substring(0, 50)}...
+                </td>
+                <td class="text-truncate" style="max-width: 150px;">${row.location || 'N/A'}</td>
+                <td>
+                    <span class="badge ${row.fraudulent == 1 ? 'bg-danger' : 'bg-success'}">
+                        ${row.fraudulent == 1 ? 'Fake' : 'Legitimate'}
+                    </span>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('page-info').textContent = `Page ${currentPage + 1}`;
+        document.getElementById('prev-btn').classList.toggle('disabled', currentPage === 0);
+        document.getElementById('next-btn').classList.toggle('disabled', currentPage >= Math.ceil(data.total / limit) - 1);
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('data-table-container').style.display = 'block';
+    } catch (error) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('error-message').textContent = error.message;
+    }
+}
+
+document.getElementById('prev-btn').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (currentPage > 0) {
+        currentPage--;
+        loadData();
+    }
+});
+
+document.getElementById('next-btn').addEventListener('click', (e) => {
+    e.preventDefault();
+    currentPage++;
+    loadData();
+});
+
+loadData();
+</script>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - JobGuard AI{% endblock %}
+
+{% block content %}
+<div class="container-lg py-5">
+    <h2 class="mb-4">
+        <i class="bi bi-graph-up"></i> Analytics Dashboard
+    </h2>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Fraud Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="fraudChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Top Job Posting Locations</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="countryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+        <div class="col-lg-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Employment Type Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="jobTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Wait for Chart.js to load
+function initCharts() {
+    if (typeof Chart === 'undefined') {
+        setTimeout(initCharts, 100);
+        return;
+    }
+    
+    loadAnalytics();
+}
+
+async function loadAnalytics() {
+    try {
+        const response = await fetch('/api/analytics-data');
+        if (!response.ok) throw new Error('Failed to load analytics');
+        
+        const data = await response.json();
+
+        // Fraud Distribution Pie Chart
+        const fraudCtx = document.getElementById('fraudChart').getContext('2d');
+        new Chart(fraudCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Legitimate', 'Fraudulent'],
+                datasets: [{
+                    data: [data.fraud_distribution['0'] || 0, data.fraud_distribution['1'] || 0],
+                    backgroundColor: ['#198754', '#dc3545'],
+                    borderColor: ['#fff', '#fff'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Country Distribution Bar Chart
+        if (Object.keys(data.country_distribution).length > 0) {
+            const countryCtx = document.getElementById('countryChart').getContext('2d');
+            const countries = Object.keys(data.country_distribution);
+            const counts = Object.values(data.country_distribution);
+            
+            new Chart(countryCtx, {
+                type: 'bar',
+                data: {
+                    labels: countries,
+                    datasets: [{
+                        label: 'Number of Postings',
+                        data: counts,
+                        backgroundColor: '#0d6efd',
+                        borderColor: '#0d6efd',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Job Type Distribution
+        if (Object.keys(data.job_type_distribution).length > 0) {
+            const jobTypeCtx = document.getElementById('jobTypeChart').getContext('2d');
+            const jobTypes = Object.keys(data.job_type_distribution);
+            const typeCounts = Object.values(data.job_type_distribution);
+            
+            new Chart(jobTypeCtx, {
+                type: 'bar',
+                data: {
+                    labels: jobTypes,
+                    datasets: [{
+                        label: 'Number of Postings',
+                        data: typeCounts,
+                        backgroundColor: '#6f42c1',
+                        borderColor: '#6f42c1',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error loading analytics:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+{% endblock %}

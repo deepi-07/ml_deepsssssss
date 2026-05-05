@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - JobGuard AI{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container-lg py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="bi bi-shield-check"></i> Stay Protected
+                </h1>
+                <p class="lead mb-4">Identify fraudulent job postings with AI-powered detection. Protect your career and personal information.</p>
+                <div class="d-flex gap-2">
+                    <a href="/predict" class="btn btn-light btn-lg">
+                        <i class="bi bi-search"></i> Detect Fraud Now
+                    </a>
+                    <a href="/analytics" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-graph-up"></i> View Analytics
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="bi bi-shield-check" style="font-size: 150px; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="container-lg py-5">
+    <h2 class="mb-4">Model Performance & Dataset Overview</h2>
+    
+    <div class="row g-4 mb-5">
+        <!-- Dataset Stats -->
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                    <i class="bi bi-file-earmark"></i>
+                </div>
+                <div class="stat-content">
+                    <h6 class="text-muted mb-2">Total Postings</h6>
+                    <h3 class="mb-0" id="total-postings">{{ metrics.get('total_postings', 'N/A') }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <h6 class="text-muted mb-2">Fake Postings</h6>
+                    <h3 class="mb-0" id="fake-postings">{{ metrics.get('fake_postings', 'N/A') }}</h3>
+                    <small class="text-muted" id="fake-percentage"></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h6 class="text-muted mb-2">Legitimate Postings</h6>
+                    <h3 class="mb-0" id="legit-postings">{{ metrics.get('legitimate_postings', 'N/A') }}</h3>
+                    <small class="text-muted" id="legit-percentage"></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning">
+                    <i class="bi bi-gear"></i>
+                </div>
+                <div class="stat-content">
+                    <h6 class="text-muted mb-2">ML Model Type</h6>
+                    <h3 class="mb-0">Logistic Regression</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Metrics -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> Model Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="metric-row">
+                        <span class="metric-label">Accuracy</span>
+                        <div class="metric-bar">
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {% if metrics.get('accuracy') %}{{ metrics['accuracy'] * 100 }}{% else %}0{% endif %}%">
+                                    {% if metrics.get('accuracy') %}{{ "%.2f"|format(metrics['accuracy'] * 100) }}%{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row mt-3">
+                        <span class="metric-label">Precision</span>
+                        <div class="metric-bar">
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-info" role="progressbar" style="width: {% if metrics.get('precision') %}{{ metrics['precision'] * 100 }}{% else %}0{% endif %}%">
+                                    {% if metrics.get('precision') %}{{ "%.2f"|format(metrics['precision'] * 100) }}%{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row mt-3">
+                        <span class="metric-label">Recall</span>
+                        <div class="metric-bar">
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: {% if metrics.get('recall') %}{{ metrics['recall'] * 100 }}{% else %}0{% endif %}%">
+                                    {% if metrics.get('recall') %}{{ "%.2f"|format(metrics['recall'] * 100) }}%{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row mt-3">
+                        <span class="metric-label">F1 Score</span>
+                        <div class="metric-bar">
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: {% if metrics.get('f1') %}{{ metrics['f1'] * 100 }}{% else %}0{% endif %}%">
+                                    {% if metrics.get('f1') %}{{ "%.2f"|format(metrics['f1'] * 100) }}%{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <ol class="steps-list">
+                        <li>
+                            <strong>Text Processing:</strong> Job descriptions are cleaned and standardized for analysis
+                        </li>
+                        <li>
+                            <strong>Feature Extraction:</strong> TF-IDF vectorization extracts important words and phrases
+                        </li>
+                        <li>
+                            <strong>ML Classification:</strong> Logistic Regression predicts fraud probability
+                        </li>
+                        <li>
+                            <strong>Real-time Detection:</strong> Instant results with confidence scores
+                        </li>
+                    </ol>
+                    <div class="alert alert-info mt-3 mb-0">
+                        <small><i class="bi bi-lightbulb"></i> Use the <strong>Detect</strong> tool to analyze any job posting</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const metrics = {
+            total: {{ metrics.get('total_postings', 0) }},
+            fake: {{ metrics.get('fake_postings', 0) }},
+            legit: {{ metrics.get('legitimate_postings', 0) }}
+        };
+
+        if (metrics.total > 0) {
+            const fakePercentage = ((metrics.fake / metrics.total) * 100).toFixed(1);
+            const legitPercentage = ((metrics.legit / metrics.total) * 100).toFixed(1);
+            
+            document.getElementById('fake-percentage').textContent = fakePercentage + '%';
+            document.getElementById('legit-percentage').textContent = legitPercentage + '%';
+        }
+    });
+</script>
+{% endblock %}
